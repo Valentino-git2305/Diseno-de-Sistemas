@@ -2,7 +2,9 @@
 
 **Valentino Molinelli**
 
-Ejercicios de la cursada, desarrollados con FastAPI.
+Repositorio de la materia: trabajos prácticos y ejercicios de la cursada.
+
+Por ahora contiene el desarrollo de APIs REST con **FastAPI**, en `fastapi-backend/`.
 
 ## Estructura
 
