@@ -1,0 +1,61 @@
+@base = http://127.0.0.1:8000
+
+###
+# ❌ CASO 0: Sin tipo ni response_model (A ciegas)
+# FastAPI devuelve TODO lo que hay en el dict, incluidos
+# los campos que NO existen en el modelo Item:
+#   - password_admin
+#   - info_interna
+GET {{base}}/caso-0/sin-reglas
+Accept: application/json
+
+
+###
+# 405: método no permitido (la ruta solo acepta GET)
+POST {{base}}/caso-0/sin-reglas
+Content-Type: application/json
+
+{
+  "name": "Cualquier cosa"
+}
+
+
+###
+# 404: ruta que no existe
+GET {{base}}/caso-0/no-existe
+Accept: application/json
+
+
+###
+# 📄 Esquema OpenAPI: la respuesta figura como "schema": {}
+# Es decir, FastAPI NO documenta qué devuelve este endpoint
+GET {{base}}/openapi.json
+Accept: application/json
+
+
+###
+# 📚 Documentación interactiva (Swagger UI)
+GET {{base}}/docs
+
+
+###
+# ✅ CASO 1: El camino feliz (Type Hint -> Item)
+# Ahora sí hay contrato: la respuesta se valida y se documenta
+GET {{base}}/caso-1/exito
+Accept: application/json
+
+
+###
+# 💥 CASO 2: La red de seguridad (500 Internal Server Error)
+# El tipo de retorno promete un Item, pero falta 'price'.
+# FastAPI corta la respuesta antes de enviar datos rotos.
+GET {{base}}/caso-2/error-servidor
+Accept: application/json
+
+
+###
+# 🧹 CASO 3: El filtro mágico (response_model=Item)
+# El dict trae 'password_db' y 'created_at', pero NO llegan al cliente:
+# response_model filtra todo lo que no esté en el modelo Item
+GET {{base}}/caso-3/filtrado
+Accept: application/json

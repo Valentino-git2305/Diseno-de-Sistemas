@@ -1,0 +1,118 @@
+@baseUrl = http://127.0.0.1:8000
+
+### ==========================================
+### MÓDULO: CATEGORÍAS
+### ==========================================
+
+### 1. Listar Categorías
+GET {{baseUrl}}/categorias/
+
+### 2. Crear Categoría
+POST {{baseUrl}}/categorias/
+Content-Type: application/json
+
+{
+  "codigo": "IND-03",
+  "descripcion": "Indumentaria y Cascos",
+  "activo": true
+}
+
+### 3. Detalle de Categoría Exitoso
+GET {{baseUrl}}/categorias/3
+
+### 4. Actualizar Categoría (Reemplazo Total)
+PUT {{baseUrl}}/categorias/3
+Content-Type: application/json
+
+{
+  "codigo": "IND-03",
+  "descripcion": "Indumentaria, Cascos y Guantes",
+  "activo": true
+}
+
+### 5. Desactivar Categoría (Borrado Lógico)
+PUT {{baseUrl}}/categorias/3/desactivar
+
+### 6. Categoría Inexistente (404)
+GET {{baseUrl}}/categorias/99
+
+### 7. Categoría Inválida (422: el código no cumple el patrón)
+POST {{baseUrl}}/categorias/
+Content-Type: application/json
+
+{
+  "codigo": "FRENOS",
+  "descripcion": "Frenos a disco",
+  "activo": true
+}
+
+
+### ==========================================
+### MÓDULO: PRODUCTOS
+### ==========================================
+
+### 8. Crear Producto (Prueba: Body, Pydantic, status 201)
+POST {{baseUrl}}/productos/
+Content-Type: application/json
+
+{
+  "nombre": "Cubierta Todo Terreno 29",
+  "categoria": "RUE-01",
+  "precio": 45900.00,
+  "stock": 12,
+  "stock_minimo": 4,
+  "activo": true
+}
+
+### 9. Listar Productos (Prueba: Query Parameters)
+GET {{baseUrl}}/productos/?skip=0&limit=5
+
+### 10. Detalle Producto Exitoso (Prueba: Path Parameters y Response Model)
+GET {{baseUrl}}/productos/1
+
+### 11. Consultar Stock (todavía por encima del mínimo)
+# Debería retornar "bajo_stock_minimo": false
+GET {{baseUrl}}/productos/1/stock
+
+### 12. Actualizar Producto (Reemplazo total)
+# Bajamos el stock a 2 para forzar la alerta de "bajo_stock_minimo"
+PUT {{baseUrl}}/productos/1
+Content-Type: application/json
+
+{
+  "nombre": "Cubierta Todo Terreno 29 Reforzada",
+  "categoria": "RUE-01",
+  "precio": 52300.00,
+  "stock": 2,
+  "stock_minimo": 4,
+  "activo": true
+}
+
+### 13. Consultar Alerta de Stock (Prueba: Lógica de negocio dinámica)
+# Ahora sí debería retornar "bajo_stock_minimo": true por el PUT anterior
+GET {{baseUrl}}/productos/1/stock
+
+### 14. Desactivar Producto (Borrado Lógico)
+PUT {{baseUrl}}/productos/1/desactivar
+
+### 15. Detalle Producto Inexistente (Prueba: Manejo de Errores 404)
+GET {{baseUrl}}/productos/99
+
+### 16. Producto Inválido (Prueba: Error 422 automático)
+# Falla porque:
+# - La categoría no cumple el Regex.
+# - El precio es negativo.
+POST {{baseUrl}}/productos/
+Content-Type: application/json
+
+{
+  "nombre": "Manubrio Roto",
+  "categoria": "MANUBRIO",
+  "precio": -5000.00,
+  "stock": 5,
+  "stock_minimo": 5,
+  "activo": true
+}
+
+### 17. Path param inválido (422: id debe ser > 0)
+GET {{baseUrl}}/productos/0
